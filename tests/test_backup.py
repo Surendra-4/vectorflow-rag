@@ -126,11 +126,18 @@ def neon(monkeypatch):
 
 
 @pytest.mark.parametrize("what", ["copy", "drill"])
-def test_does_nothing_and_says_so_until_it_is_switched_on(neon, monkeypatch, capsys, what):
+@pytest.mark.parametrize("on_github", [False, True], ids=["by hand", "in a run on GitHub"])
+def test_does_nothing_and_says_so_until_it_is_switched_on(neon, monkeypatch, capsys, what, on_github):
+    """On GitHub the sentence is a notice on the page of the run. The tests run there too, so the test says which it is."""
     monkeypatch.setenv("NEON_API_KEY", "")
     monkeypatch.delenv("NEON_PROJECT_ID")
+    if on_github:
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    else:
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     assert backup.main([what]) == 0
-    assert capsys.readouterr().out == "Nothing was done: the copies of the database are not switched on (DEPLOYMENT.md, “Copies of the database”).\n"
+    said = "Nothing was done: the copies of the database are not switched on (DEPLOYMENT.md, “Copies of the database”).\n"
+    assert capsys.readouterr().out == ("::notice::" if on_github else "") + said
     assert neon.calls == []
 
 
