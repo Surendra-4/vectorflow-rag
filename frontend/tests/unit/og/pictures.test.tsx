@@ -12,6 +12,7 @@ import * as chapter from "@/app/learn/[slug]/opengraph-image";
 import * as glossary from "@/app/learn/glossary/opengraph-image";
 import * as privacy from "@/app/privacy/opengraph-image";
 import * as support from "@/app/support/opengraph-image";
+import * as terms from "@/app/terms/opengraph-image";
 import { WHO } from "@/components/about/AboutPage";
 import { Crest } from "@/components/brand/Logo";
 import { EntryChart } from "@/components/findings/EntryChart";
@@ -22,8 +23,9 @@ import { dayInWords } from "@/lib/findings/posts";
 import { firstSentence, plainText } from "@/lib/findings/text";
 import { PLATE_INKS } from "@/lib/og/engraving";
 import { INKS } from "@/lib/og/paper";
-import { HomePicture, PostPicture } from "@/lib/og/pictures";
+import { HomePicture, PostPicture, RoomPicture } from "@/lib/og/pictures";
 import { pictureOf } from "@/lib/og/post";
+import { TERMS_OF_USE } from "@/lib/site";
 
 const read = (file: string) => readFileSync(path.resolve(process.cwd(), "src", file), "utf8");
 /** What stands in a drawing, without the spaces: there each word has a place of its own. */
@@ -42,6 +44,7 @@ const PAGES = [
   { path: "/findings", page: "findings/page.tsx", file: findings, draw: () => findings.default() },
   { path: "/about", page: "about/page.tsx", file: about, draw: () => about.default() },
   { path: "/privacy", page: "privacy/page.tsx", file: privacy, draw: () => privacy.default() },
+  { path: "/terms", page: "terms/page.tsx", file: terms, draw: () => terms.default() },
   ...COURSE.map(({ slug }) => ({ path: `/learn/${slug}`, page: "learn/[slug]/page.tsx", file: chapter, draw: () => chapter.default({ params: Promise.resolve({ slug }) }) })),
   { path: "/support", page: "support/page.tsx", file: support, draw: () => support.default() },
   ...POSTS.map(({ slug }) => ({ path: `/findings/${slug}`, page: "findings/[slug]/page.tsx", file: finding, draw: () => finding.default({ params: Promise.resolve({ slug }) }) })),
@@ -78,6 +81,16 @@ describe("the picture of a public page", () => {
     expect(finding.dynamicParams).toBe(false);
   });
 
+  // Balanced, "Terms" stood 60 pixels to the right of the middle.
+  it("has the lines of its title balanced only where there can be more than one", () => {
+    const wrapOf = (title: string) => {
+      const at = document.createElement("div");
+      at.innerHTML = renderToStaticMarkup(<RoomPicture title={title} sentence="A sentence of some words." />);
+      return [...at.querySelectorAll<HTMLElement>("div")].find((place) => place.childElementCount === 0 && place.textContent === title)!.getAttribute("style")!.match(/text-wrap: ?(\w+)/)![1];
+    };
+    expect(["Terms", "How it works"].map(wrapOf)).toEqual(["wrap", "balance"]);
+  });
+
   it("says what its page says", () => {
     expect(words(<HomePicture />)).toContain(close("Learn how AI finds its answers."));
     expect(read("components/home/Opening.tsx").replace(/<br[^>]*>/, "")).toContain("Learn how AI finds its answers.");
@@ -88,6 +101,7 @@ describe("the picture of a public page", () => {
     expect(read("app/findings/page.tsx").replace("retrieval-augmented generation (RAG)", "RAG")).toContain(said(findings.alt, "Findings"));
     expect(about.alt).toContain(WHO);
     expect(support.alt).toContain(WHY);
+    expect(terms.alt).toContain(TERMS_OF_USE.sentence);
   });
 });
 

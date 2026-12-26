@@ -16,6 +16,7 @@ import { SheetFoot, SheetTitle } from "./AuthShell";
 import { ConfirmEmail } from "./ConfirmEmail";
 import { CountsLine } from "./CountsLine";
 import { SocialButtons } from "./SocialButtons";
+import { TermsLine } from "./TermsLine";
 import { whyNot } from "./whyNot";
 
 type Mode = "login" | "signup";
@@ -135,6 +136,7 @@ export function AuthCard({ mode }: { mode: Mode }) {
       <div className="mt-6 space-y-5">
         <SocialButtons google={providers.google} github={providers.github} next={next}>
           {/* Whoever has no account yet gets one with these on either page. The sign-up page says it under its form, for every way to sign up. */}
+          {!isSignup && <TermsLine />}
           {!isSignup && providers.counts && <CountsLine />}
         </SocialButtons>
         {unsaid && (
@@ -164,6 +166,7 @@ export function AuthCard({ mode }: { mode: Mode }) {
           {/* After the button, so that the Tab key leads through the form as it is filled in. */}
           {!isSignup && <p className="text-center text-[0.9375rem]"><Link href={signInPage("/reset", next)} className="link relative before:absolute before:-inset-x-3 before:-inset-y-2.5">Forgot your password?</Link></p>}
         </form>
+        {isSignup && <TermsLine />}
         {isSignup && providers.counts && <CountsLine />}
       </div>
 

@@ -112,6 +112,20 @@ describe("AuthCard", () => {
     expect(line()).toBeNull();
   });
 
+  it.each([
+    ["the sign-up page", "signup", { google: true, usage_counted: true }, 1],
+    ["the sign-up page of a server that does not count", "signup", { google: false, usage_counted: false }, 1],
+    ["the sign-in page, where Google and GitHub make an account too", "login", { google: true, usage_counted: false }, 1],
+    ["the sign-in page with neither, where nobody gets an account", "login", { google: false, usage_counted: true }, 0],
+  ] as const)("says once that making an account means agreeing to the Terms, with nothing to tick: %s", async (_, mode, says, times) => {
+    mocks.getProviders.mockResolvedValue({ github: false, password: true, auth_required: true, ...says });
+    render(<AuthCard mode={mode} />);
+    await act(async () => {});
+    const links = screen.queryAllByRole("link", { name: "Terms" });
+    expect(links.map((link) => [link.getAttribute("href"), link.parentElement!.textContent])).toEqual(Array(times).fill(["/terms", "By making an account you agree to the Terms."]));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
   it("says the same under Google and GitHub on the sign-in page, where they make an account too, and only there", async () => {
     const line = () => screen.queryByText(/^The site counts how it is used, to improve it\./);
     const comesBefore = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

@@ -192,7 +192,7 @@ describe("the account menu", () => {
     expect(accountLinks()).toEqual([]);
     fireEvent.click(accountButton());
     expect(accountLinks().map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
-      ["Account", "/account", null], ["Dashboard", "/dashboard", "page"], ["Settings", "/settings", null], ["About", "/about", null], ["Privacy", "/privacy", null],
+      ["Account", "/account", null], ["Dashboard", "/dashboard", "page"], ["Settings", "/settings", null], ["About", "/about", null], ["Privacy", "/privacy", null], ["Terms", "/terms", null],
     ]);
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
@@ -232,7 +232,7 @@ describe("the account menu", () => {
     now.is_admin = true;
     await at("/files");
     fireEvent.click(accountButton());
-    expect(accountLinks().map((link) => link.textContent)).toEqual(["Account", "Dashboard", "Settings", "About", "Privacy"]);
+    expect(accountLinks().map((link) => link.textContent)).toEqual(["Account", "Dashboard", "Settings", "About", "Privacy", "Terms"]);
   });
 
   it("closes with Escape, and gives the focus back to its button", async () => {

@@ -43,7 +43,7 @@ describe("a page with a Markdown copy", () => {
 });
 
 describe("the other addresses", () => {
-  it.each(["/findings", "/findings/feed.xml", "/privacy", "/ask", "/llms.txt", "/llms-full.txt", "/learn.md"])("%s is the same for everyone", async (address) => {
+  it.each(["/findings", "/findings/feed.xml", "/privacy", "/terms", "/ask", "/llms.txt", "/llms-full.txt", "/learn.md"])("%s is the same for everyone", async (address) => {
     expect(await leadsTo(address, "text/markdown")).toBeNull();
   });
 });

@@ -167,5 +167,5 @@ it("stands in the foot between About and Privacy", () => {
   set({ github: SPONSORS });
   render(<SiteFooter />);
   const names = within(screen.getByRole("navigation", { name: "Footer" })).getAllByRole("link").map((link) => link.textContent);
-  expect(names.slice(-4)).toEqual(["About", "Support", "Privacy", "Run it on your own computer"]);
+  expect(names.slice(-5)).toEqual(["About", "Support", "Privacy", "Terms", "Run it on your own computer"]);
 });

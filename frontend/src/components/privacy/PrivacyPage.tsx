@@ -88,6 +88,7 @@ export function PrivacyPage({ contact, server = null, mailService, mailKeptFor, 
           The code of the RAG Observatory is public, and you can run a copy of it. This page says what its code does.
           “Whoever runs this site” means the people who set up this copy: they control its server and database, and choose the services it uses.
           “The admin” is the account they named to manage the site in the app, or else the first account created.
+          What you may do here, and what the site does not promise, is on the <Link href="/terms" className="link">Terms page</Link>.
         </p>
 
         <Part id="account">
@@ -232,6 +233,7 @@ export function PrivacyPage({ contact, server = null, mailService, mailKeptFor, 
             <Kept what="One cookie" name="rag_oauth_state">Only while you sign in with Google or GitHub: random values that check that the sign-in came back to the browser and the tab that started it. It lasts 10 minutes at most, and is deleted when you come back.</Kept>
           </dl>
           <p className="mt-6">The app sets no other cookies. It has no advertising or tracking code, and no analytics code of another company. It does <a href="#usage" className="link">count how it is used</a>, and keeps none of the counts in your browser. The only thing it loads from another site is your profile picture from Google or GitHub, if your account has one.</p>
+          <p className="mt-4">Nothing in this list is there to follow you, so the site does not ask you to agree to cookies. Reading alone leaves nothing there: each of these comes from something you did on the site, such as choosing a theme, opening a step or signing in. To be rid of all of them, clear this site’s data in your browser. That also signs you out there.</p>
         </Part>
 
         <Part id="services" intro="Whoever runs this site chooses the services it uses. Some may be run by other companies, under their own terms.">

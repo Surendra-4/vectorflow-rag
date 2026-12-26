@@ -33,6 +33,7 @@ import HomePage from "@/app/page";
 import LoginPage from "@/app/login/page";
 import Privacy from "@/app/privacy/page";
 import SignupPage from "@/app/signup/page";
+import Terms from "@/app/terms/page";
 import { AppFrame } from "@/components/layout/AppFrame";
 import { setToken } from "@/lib/auth/token";
 import { noteWhatTheServerSays } from "@/lib/serverSays";
@@ -99,6 +100,33 @@ describe("the privacy page", () => {
     expect(screen.getByText(/^The app sets no other cookies\./)).toBeInTheDocument();
     expect(codeIn("../src").match(/\.set_cookie\(\s*\w+/g)).toEqual([expect.stringMatching(/_OAUTH_STATE_COOKIE$/)]);
     expect(appCode()).not.toMatch(/document\.cookie|indexedDB|caches\.open/);
+  });
+
+  it("says that nothing of it is there to follow anyone, why nobody is asked to agree, and how to be rid of it", () => {
+    render(<Privacy />);
+    expect(within(screen.getByRole("region", { name: "In your browser" })).getByText(/^Nothing in this list is there to follow you/)).toHaveTextContent(
+      "so the site does not ask you to agree to cookies. Reading alone leaves nothing there: each of these comes from something you did on the site, such as choosing a theme, opening a step or signing in. To be rid of all of them, clear this site’s data in your browser. That also signs you out there.",
+    );
+  });
+
+  it("is right that a visitor who only reads leaves with an empty browser, and that a theme is kept once it is chosen", async () => {
+    const kept = () => [window.localStorage, window.sessionStorage].flatMap((storage) => Array.from({ length: storage.length }, (_, i) => storage.key(i)));
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    for (const [address, Page] of [["/", HomePage], ["/privacy", Privacy], ["/terms", Terms], ["/login", LoginPage], ["/signup", SignupPage]] as const) {
+      mocks.path = address;
+      const { unmount } = render(<AppFrame><Page /></AppFrame>);
+      await act(async () => {});
+      unmount();
+      expect(kept(), address).toEqual([]);
+    }
+    expect(document.cookie).toBe("");
+    mocks.path = "/terms";
+    render(<AppFrame><Terms /></AppFrame>);
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(kept()).toEqual(["rag_theme"]);
+    fireEvent.click(screen.getByRole("radio", { name: "Match my device" }));
+    window.localStorage.clear();
   });
 
   it("says that the ticks beside the experiments are kept for each account, and until when", () => {
