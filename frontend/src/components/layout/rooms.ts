@@ -32,6 +32,7 @@ export const ACCOUNT_PAGES = [
   { href: "/settings", label: "Settings" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ] as const;
 
 /** Open to everyone, each with a top and a foot of its own. */

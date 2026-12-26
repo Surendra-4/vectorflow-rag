@@ -21,7 +21,7 @@ import type { Chapter } from "@/lib/learn/course";
 import { GLOSSARY, GLOSSARY_GROUPS, type GlossaryId } from "@/lib/learn/glossary";
 import { LAB_GUIDE } from "@/lib/learn/guide";
 import { learnHref } from "@/lib/learn/terms";
-import { MAKER, SITE_NAME, absolute, handleOf } from "@/lib/site";
+import { MAKER, SITE_NAME, TERMS_OF_USE, absolute, handleOf } from "@/lib/site";
 import { SUPPORT } from "@/lib/support";
 import { chapterTitle } from "./chapterText";
 import { TERMS } from "./guideText";
@@ -282,6 +282,14 @@ export function privacyGraph(head: Head): Graph {
   const path = "/privacy";
   const trail = trailTo(path, { name: nameOf(path), path });
   return [AUTHOR, pageAt(path, head, { breadcrumb: refTo(trail) }), trail];
+}
+
+// ---- Terms ---- //
+
+export function termsGraph(head: Head): Graph {
+  const { page: path, title: name } = TERMS_OF_USE;
+  const trail = trailTo(path, { name, path });
+  return [AUTHOR, pageAt(path, head, { name, breadcrumb: refTo(trail) }), trail];
 }
 
 // ---- Support ---- //

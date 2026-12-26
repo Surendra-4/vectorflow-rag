@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import AboutRoute, { metadata as aboutHead } from "@/app/about/page";
 import ListRoute, { metadata as listHead } from "@/app/findings/page";
 import PrivacyRoute, { metadata as privacyHead } from "@/app/privacy/page";
+import TermsRoute, { metadata as termsHead } from "@/app/terms/page";
 import { PostPage } from "@/components/findings/PostPage";
 import { ChapterPage } from "@/components/learn/course/ChapterPage";
 import { SECTIONS } from "@/components/learn/anchors";
@@ -13,7 +14,7 @@ import { COURSE } from "@/content/course";
 import { POSTS } from "@/content/findings";
 import { setToken } from "@/lib/auth/token";
 import { dayInWords } from "@/lib/findings/posts";
-import { chapterGraph, findingsGraph, glossaryGraph, learnGraph, postGraph, privacyGraph, profileGraph, type Graph, type Thing } from "@/lib/seo/schema";
+import { chapterGraph, findingsGraph, glossaryGraph, learnGraph, postGraph, privacyGraph, profileGraph, termsGraph, type Graph, type Thing } from "@/lib/seo/schema";
 import { SITE_URL, handleOf } from "@/lib/site";
 import { READERS, at, clearTheStage, openAt, setTheStage } from "../learn/stage";
 
@@ -138,6 +139,16 @@ describe("the data of About", () => {
     expect(accounts.map(({ href }) => href)).toEqual(sameAs);
     expect(accounts.map((link) => wordsOf(link)!.replace("@", ""))).toEqual(alternateName);
     expect(sameAs.map(handleOf)).toEqual(alternateName);
+  });
+});
+
+describe("the data of Terms", () => {
+  it("goes by the title of the page", () => {
+    const { container } = render(<TermsRoute />);
+    const graph = termsGraph(termsHead);
+    expect(written(container)).toEqual(plainly(graph));
+    expect(the(graph, "WebPage").name).toBe(wordsOf(container.querySelector("h1")));
+    expect(wordsOf(container)).toContain(termsHead.description!.match(/^.*?\./)![0]);
   });
 });
 

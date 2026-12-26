@@ -38,7 +38,7 @@ async function headsOf(file: string): Promise<{ path: string; head: Head }[]> {
 
 const pages = (await Promise.all(files.map(headsOf))).flat();
 const found = pages.filter(({ head }) => head?.robots?.index);
-const TO_FIND = ["/", "/learn", "/findings", "/about", "/support", "/privacy", ...CHAPTER_SLUGS.map((slug) => `/learn/${slug}`), GLOSSARY_PATH, ...POSTS.map(({ slug }) => `/findings/${slug}`)];
+const TO_FIND = ["/", "/learn", "/findings", "/about", "/support", "/privacy", "/terms", ...CHAPTER_SLUGS.map((slug) => `/learn/${slug}`), GLOSSARY_PATH, ...POSTS.map(({ slug }) => `/findings/${slug}`)];
 
 describe("the head of a page", () => {
   it("is looked at here for every page there is", () => {

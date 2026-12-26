@@ -43,7 +43,7 @@ async function open(address: string, visitor: Visitor): Promise<"opens" | "nothi
   return screen.queryByText("the page") ? "opens" : "nothing yet";
 }
 
-const READING = ["/learn", "/findings", "/findings/chunk-size", "/about", "/privacy"];
+const READING = ["/learn", "/findings", "/findings/chunk-size", "/about", "/privacy", "/terms"];
 const ROOMS = [["Ask", "/ask"], ["Files", "/files"], ["Indexes", "/indexes"], ["How it works", "/learn"], ["Findings", "/findings"]];
 /** Of the foot for visitors, while a member could be the reader: where the browser holds a sign-in it is not shown. */
 const NOT_FOR_MEMBERS = "[[data-signed-in]_&]:hidden";
@@ -86,7 +86,7 @@ describe("a page to read", () => {
   it.each(READING)("at %s has the way in for a visitor, and the foot of the pages for visitors", async (path) => {
     await open(path, "nobody");
     expect(linksIn(top())).toEqual([["The RAG Observatory home", "/"], ...ROOMS, ["Sign in", `/login?next=${encodeURIComponent(path)}`]]);
-    expect(linksIn(screen.getByRole("navigation", { name: "Footer" })).slice(0, 7)).toEqual([...ROOMS, ["About", "/about"], ["Privacy", "/privacy"]]);
+    expect(linksIn(screen.getByRole("navigation", { name: "Footer" })).slice(0, 8)).toEqual([...ROOMS, ["About", "/about"], ["Privacy", "/privacy"], ["Terms", "/terms"]]);
     expect(screen.getByRole("contentinfo").parentElement).not.toHaveClass(NOT_FOR_MEMBERS);
     expect(documentsApi.listDocuments).not.toHaveBeenCalled();
   });
@@ -108,7 +108,7 @@ describe("a page to read", () => {
     expect(linksIn(top())).toEqual([["The RAG Observatory home", "/"], ...ROOMS]);
     expect(now.replace).not.toHaveBeenCalled();
     // So the page is served, and a crawler finds the rest of the site at its foot. A member is not shown it.
-    expect(linksIn(screen.getByRole("navigation", { name: "Footer" }))).toEqual(expect.arrayContaining([["About", "/about"], ["Privacy", "/privacy"]]));
+    expect(linksIn(screen.getByRole("navigation", { name: "Footer" }))).toEqual(expect.arrayContaining([["About", "/about"], ["Privacy", "/privacy"], ["Terms", "/terms"]]));
     expect(screen.getByRole("contentinfo").parentElement).toHaveClass(NOT_FOR_MEMBERS);
     document.body.replaceChildren();
     expect(await open(path, "someone new")).toBe("opens");
@@ -144,7 +144,7 @@ describe("a page to read", () => {
   it("is served with a foot, and a room without", () => {
     now.visitor = "someone";
     const served = (path: string) => { now.path = path; return renderToString(<AppFrame>the page</AppFrame>); };
-    for (const path of READING) expect(served(path)).toMatch(/<footer.*href="\/about".*href="\/privacy"/);
+    for (const path of READING) expect(served(path)).toMatch(/<footer.*href="\/about".*href="\/privacy".*href="\/terms"/);
     for (const path of SIGNED_IN) expect(served(path)).not.toContain("<footer");
   });
 

@@ -26,6 +26,15 @@ export const SITE_COSTS = `${SITE_NAME} is free to use, and running it costs mon
 /** Who makes the site and writes the findings, with the page about them. No more than this is said of them anywhere: anything else is theirs to add. */
 export const MAKER = { name: "Surendra", page: "/about", github: "https://github.com/Surendra-4", x: "https://x.com/initlayers" } as const;
 
+/**
+ * Where the maker also runs the site: the address that `given` falls back on. A copy at another address is run by whoever set
+ * it up, and the Terms say so. Whoever changes `MAKER` on a copy changes this with it.
+ */
+export const RUN_BY_MAKER = "ragobservatory.com";
+
+/** The page of terms, with its first sentence, which a shared link and a search result say too. */
+export const TERMS_OF_USE = { page: "/terms", title: "Terms", sentence: "What you can expect of this site, and what it expects of you." } as const;
+
 /** The name that an account goes by, from its address. */
 export const handleOf = (account: string): string => new URL(account).pathname.slice(1);
 

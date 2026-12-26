@@ -42,7 +42,7 @@ describe("llms.txt", () => {
 
   it("lists every public page, every part of the guide, and every post with its answer", () => {
     const links = linked(text);
-    for (const page of ["/", "/about", "/privacy", ...TO_READ.map(({ href }) => (href === "/learn" ? "/learn.md" : href)), `${GLOSSARY_PATH}.md`, ...["file", "question", "experiments"].map((id) => `/learn#${id}`)]) expect(links).toContain(absolute(page));
+    for (const page of ["/", "/about", "/privacy", "/terms", ...TO_READ.map(({ href }) => (href === "/learn" ? "/learn.md" : href)), `${GLOSSARY_PATH}.md`, ...["file", "question", "experiments"].map((id) => `/learn#${id}`)]) expect(links).toContain(absolute(page));
     // The two parts that have moved whole have a line of their own: the chapter on vector indexes and the glossary.
     expect(SECTIONS.filter(({ id }) => !links.includes(absolute(`/learn#${id}`))).map(({ id }) => id)).toEqual(["kinds", "terms"]);
     for (const post of POSTS) expect(text).toContain(`- [${titleOf(post)}](${absolute(pathOf(post))}.md): ${answerOf(post)}\n`);

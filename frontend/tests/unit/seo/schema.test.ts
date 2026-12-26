@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { REPO } from "@/components/layout/SiteFooter";
 import { COURSE } from "@/content/course";
 import { POSTS } from "@/content/findings";
-import { chapterGraph, findingsGraph, glossaryGraph, homeGraph, learnGraph, postGraph, privacyGraph, profileGraph, supportGraph, type Graph, type Thing } from "@/lib/seo/schema";
+import { chapterGraph, findingsGraph, glossaryGraph, homeGraph, learnGraph, postGraph, privacyGraph, profileGraph, supportGraph, termsGraph, type Graph, type Thing } from "@/lib/seo/schema";
 import { MAKER, SITE_NAME, SITE_URL } from "@/lib/site";
 import { post as sample } from "../../setup/samplePost";
 
@@ -19,6 +19,7 @@ const PAGES: Readonly<Record<string, Graph>> = {
   "/about": profileGraph(HEAD),
   "/privacy": privacyGraph(HEAD),
   "/support": supportGraph(HEAD),
+  "/terms": termsGraph(HEAD),
   ...Object.fromEntries(POSTS.map((post) => [`/findings/${post.slug}`, postGraph(post)])),
 };
 const pages = Object.entries(PAGES);
@@ -75,6 +76,7 @@ describe("what a page says of itself", () => {
     expect(typesIn(PAGES["/findings"])).toEqual(["CollectionPage", "ItemList", ...below].sort());
     expect(typesIn(PAGES["/privacy"])).toEqual(["WebPage", ...below].sort());
     expect(typesIn(PAGES["/support"])).toEqual(["WebPage", ...below].sort());
+    expect(typesIn(PAGES["/terms"])).toEqual(["WebPage", ...below].sort());
     expect(typesIn(PAGES["/about"])).toEqual(["ProfilePage", ...below].sort());
     const post = ["BlogPosting", "CreativeWork", "SoftwareSourceCode", "Thing", "WebPage", ...below];
     expect(typesIn(PAGES["/findings/chunk-size"])).toEqual(["DataDownload", "Dataset", ...post].sort());
