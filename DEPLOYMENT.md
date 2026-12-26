@@ -10,7 +10,7 @@ There are two ways to put the RAG Observatory online. Both can be done on free p
 
 **Create your own account first, whichever you choose.** The first account becomes the admin, so sign up before you share the link. To name the admin instead, set `RAG_AUTH__ADMIN_EMAILS` to your address (several: separated by commas), and still create that account yourself straight away: without a mail server, signing up does not prove an address. If one of the addresses there is not an email address, the server does not start. After that anyone can register as a member. Members can add files that only they can search, ask questions, open every step, use the index lab, and read how the server is set up. They cannot change settings or wipe anything.
 
-**What a member can cost you.** Each account may ask 20 questions a minute and 300 a day (`RAG_LIMITS__QUESTIONS`, `RAG_LIMITS__QUESTIONS_PER_DAY`), and sign-ups are limited to 10 an hour per network. That slows a bill down but does not cap it: there is no limit on the questions of all accounts together, so set a spending limit with the provider of the chat model. With rewording switched on (`RAG_QUERY_EXPANSION__ENABLED`), every search asks the chat model as well. The index lab runs on the member's own device. The server sends it the vectors of their passages (that and reading a file's passages: 240 requests a minute, 1,000 a day) and turns their questions into vectors, which counts as one search for every 2,000 characters (60 searches a minute, 2,000 a day). With a mail server, the whole site sends at most 200 sign-up codes a day (`RAG_LIMITS__SIGN_UP_CODES_PER_DAY`) and 200 mails with a link for a new password (`RAG_LIMITS__RESET_MAILS_PER_DAY`), to stay within what a mail account may send: set them lower where yours may send less. The day begins at midnight UTC. Someone who asks for a link after the last of the day is answered as ever, since anything else would tell that the address has an account; only the log says that none was sent. [`.env.example`](.env.example) lists every limit, and every other setting.
+**What a member can cost you.** Each account may ask 20 questions a minute and 300 a day (`RAG_LIMITS__QUESTIONS`, `RAG_LIMITS__QUESTIONS_PER_DAY`), and sign-ups are limited to 10 an hour per network. That slows a bill down but does not cap it: unless `RAG_PIPELINES__ENABLED` is on, there is no limit on the questions of all accounts together ([What can cost money](#what-can-cost-money)). So set a spending limit with the provider of the chat model. With rewording switched on (`RAG_QUERY_EXPANSION__ENABLED`), every search asks the chat model as well. The index lab runs on the member's own device. The server sends it the vectors of their passages (that and reading a file's passages: 240 requests a minute, 1,000 a day) and turns their questions into vectors, which counts as one search for every 2,000 characters (60 searches a minute, 2,000 a day). With a mail server, the whole site sends at most 200 sign-up codes a day (`RAG_LIMITS__SIGN_UP_CODES_PER_DAY`) and 200 mails with a link for a new password (`RAG_LIMITS__RESET_MAILS_PER_DAY`), to stay within what a mail account may send: set them lower where yours may send less. The day begins at midnight UTC. Someone who asks for a link after the last of the day is answered as ever, since anything else would tell that the address has an account; only the log says that none was sent. [`.env.example`](.env.example) lists every limit, and every other setting.
 
 **Your site counts how it is used**, unless you switch that off with `RAG_USAGE__COUNTED=false`. It writes down which pages and features each account uses, by the hour, for 12 months, in your own database, and never what was typed or added. You see totals on the Dashboard, under Usage: of each day once it is over, and without what you did yourself. Each person can turn it off for their account, and the Privacy page (`/privacy`) tells them all of it. Whether that meets the law where your visitors live, for example the EU's rules on consent, is for you to check. [The architecture notes](docs/ARCHITECTURE.md#counting-how-the-site-is-used) say exactly what is stored.
 
@@ -79,6 +79,116 @@ Google: in the Cloud console, an OAuth client of type "Web application" with tha
 **The Python it runs on.** The [README](README.md#run-it-yourself) names the releases of Python that have a fix you want. Here Vercel chooses the release. By [its documentation](https://vercel.com/docs/functions/runtimes/python/python-version) it is one of 3.12 as long as the repository asks for no other version in `pyproject.toml` or `.python-version`, and this one asks for none. To see which it is, look in the runtime logs for the line "Starting on Python …", which the server writes each time an instance starts.
 
 **Limits of the free plan.** A file can be up to 32 MB (`RAG_INGESTION__MAX_UPLOAD_BYTES`): Vercel refuses requests over 4.5 MB, so the web form sends a larger file in parts. Reading one may take 60 seconds and 768 MB of memory (`RAG_INGESTION__READ_SECONDS`, `RAG_INGESTION__READ_MEMORY_MB`). The server holds 3,000 passages in all, about 1.5 million characters (`RAG_INGESTION__MAX_CHUNKS`), and 1,000 per member (`RAG_INGESTION__MAX_CHUNKS_PER_USER`). So three members can fill it, and then nobody else can add anything: give each member less, or the server more, before you share it widely. A table of 4,000 rows of 100 characters fills a member's share; a file for which there is no room is refused whole, and the message says how much of it would fit. The first visit after a quiet spell takes a few seconds longer. Vercel includes 4 hours of compute a month and can pause the project if you go over.
+
+## Looking after the live site
+
+What is described here runs on GitHub, where it costs a public repository nothing, and needs no account anywhere else. `smoke.yml`, `watch.yml`, `performance.yml` and `backup.yml` run only in the repository that they name. For a copy of the site, change that name in them, `ADDRESS` in `scripts/smoke.py` and `SITE` in `scripts/measure_pages.py`.
+
+| Workflow | When | What it does | How you hear of it |
+|---|---|---|---|
+| `smoke.yml` | after each deployment of the live site | asks the site for about 40 things, as a visitor would (`scripts/smoke.py` says which) | an issue |
+| `watch.yml` | every ten minutes | asks for the home page and the sign-in page and, four times a day, the server | an issue, and a mail about the red run |
+| `performance.yml` | every Tuesday | measures three pages with Lighthouse and holds them to limits (`scripts/measure_pages.py`) | a mail about the red run |
+| `audit.yml` | every Wednesday, and for a pull request that changes a requirements file or `package-lock.json` | looks for known vulnerabilities in the packages (`scripts/audit.py`) | a mail, or a red check at the pull request |
+| `backup.yml` | every night, once it is switched on | makes a copy of the database and proves it. On the first of the month it practises a restore | a mail about the red run |
+
+Each can be started by hand too: **Actions**, the workflow, **Run workflow**. The numbers of every run, with the time each answer took, are on its page. Once a month `.github/dependabot.yml` asks for up to three pull requests with newer packages.
+
+### Watching the live site
+
+**Who is told.** GitHub mails about a scheduled run that failed to [whoever last changed the `cron` line](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) of that workflow, or switched it on again after it was off. A run that a deployment starts belongs to Vercel's account, and nobody gets a mail about it. So `smoke.yml` and `watch.yml` also open an issue and assign it to the owner of the repository, and GitHub mails about that. On GitHub, under **Settings ▸ Notifications**, both "Actions" and "Participating, @mentions and custom" have to be set to email.
+
+**One issue, not many.** The watch looks three times, half a minute apart, before it says anything. It then opens one issue, "The site does not answer as it should", adds to it after an hour and after that every six, and closes it when all is well again. A run is red only when it has said something new. If the machine at GitHub reaches no other site either, the run says so and opens nothing.
+
+**How often it really looks.** Ten minutes is what is asked for. GitHub [starts such runs late, or leaves some out, when it is busy](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so half an hour can pass between two looks, and more. The server is asked only every six hours: it sleeps when nobody needs it, and to wake it takes time from the free plans (see [What can cost money](#what-can-cost-money)). While an issue is open it is asked every time.
+
+**What it does not see.** That the database is away, that the chat model does not answer, or that no mail goes out. It would need an account for that. The nightly copy does connect to the database.
+
+**After 60 quiet days it stops.** GitHub switches off the scheduled workflows of a public repository in which [nothing has happened for 60 days](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). A new commit starts the count again. To switch one on again: **Actions**, the workflow, **Enable workflow**, or `gh workflow enable watch.yml`, and the same for `performance.yml`, `audit.yml`, `backup.yml` and `ci.yml`.
+
+### When a deployment is bad
+
+**How to tell.** The issue "The last deployment did not pass its check" says what is wrong. `python scripts/smoke.py` looks from your own computer. The server's log is at Vercel under **Logs**. The free plan [keeps it for one hour](https://vercel.com/docs/plans/hobby), so read it first.
+
+**Go back first, and look for the cause then.** At Vercel, on the project's overview: **Instant Rollback** on the tile of the production deployment, **Continue**, **Confirm Rollback**. It takes seconds and builds nothing. Or, in the folder of the project:
+
+```bash
+npx vercel link                             # once: ties the folder to the project
+npx vercel list --environment production --status READY
+npx vercel rollback https://ADDRESS         # of the one before the one that is live
+npx vercel rollback status
+```
+
+The free plan goes back [to the deployment before and no further](https://vercel.com/docs/instant-rollback). To go back further, undo the commits (`git revert`, a pull request, a merge): that builds anew, which takes a few minutes.
+
+**After that, nothing new goes live by itself.** Vercel [stops giving the site's address to new deployments](https://vercel.com/docs/instant-rollback#undo-a-rollback) once you have gone back. When the repaired version is merged and built, press **Manage** on the same tile, choose it and confirm, or run `npx vercel promote https://ITS-ADDRESS`. From then on every merge goes live again.
+
+**What going back does not undo:**
+
+- **Settings.** A deployment keeps the variables it was built with. If you have changed a key or a password since and the old one is no longer good, the version before does not work with it either. Then deploy its commit anew instead.
+- **The database.** It stays as it is. An older version can live with that: a start only adds tables that are missing, and changes or drops none (`init_db` in `src/db/session.py`; `tests/test_tables.py` holds the columns). So the older version finds its own tables as they were and leaves the newer ones alone. The exception is encryption: files that were stored with `RAG_DATABASE__ENCRYPT_PASSAGES` on cannot be read by a version from before that setting. And what a bad version has deleted or written wrongly stays so. For that there are the [copies](#copies-of-the-database).
+- **What has left the site:** mails, and questions sent to the chat model.
+
+**If only the rooms Build and Evaluate are the trouble,** turn them off instead: `RAG_PIPELINES__ENABLED` in the [table of variables](#vercel) says how, and what stays stored.
+
+**Then check:** run "Smoke test" by hand, which also closes the issue. Then sign in, open a file, and ask a question: no workflow does that.
+
+### Copies of the database
+
+Without anything done, Neon's free plan can bring the database back to any moment of [the last six hours](https://neon.com/docs/introduction/history-window), and no further. `backup.yml` keeps the last five nights besides. Every night it makes a branch in Neon, which is the database as it was at that moment. It reads the branch and holds every table against the live one, by the number of rows and the newest of them. A copy that is not right is deleted, and the run fails. It also fails, and deletes nothing, on the night on which most accounts, conversations or passages are gone since the night before: then you have four nights to look. On the first of the month it brings the newest copy up as a fresh database, does to it what a start of the server does, sees that no table or column is missing, counts every table, and deletes it again.
+
+Nothing of the database comes to GitHub. The repository is public, and so are the log and the files of its runs: the log names tables, and no numbers.
+
+**To switch it on:**
+
+1. At Vercel: **Storage**, the database, **Open in Neon**. There, in the settings of the organization, **API keys ▸ Create new ▸ Project-scoped**, and choose the project. Such a key [cannot delete the project](https://neon.com/docs/manage/api-keys). It can read the database and delete the copies, so keep it nowhere else.
+2. In the settings of the project in Neon, copy its **Project ID**.
+3. On GitHub, in the repository: **Settings ▸ Secrets and variables ▸ Actions ▸ New repository secret**, twice: `NEON_API_KEY` and `NEON_PROJECT_ID`.
+4. **Actions ▸ Backup ▸ Run workflow**, first with `copy` and then with `drill`. Both have to be green.
+
+If the project has more than one database, name yours in a variable there, `NEON_DATABASE`. To switch it off, delete the two secrets, and the branches that begin with `backup-` in Neon.
+
+**What to know about it.** What somebody deletes is still in the copies for up to five nights. The Privacy page says that deleting does not reach backups. The free plan has [ten branches](https://neon.com/docs/introduction/plans), and this takes seven. The copies are gone if the project at Neon is. For one outside, run `pg_dump --format=custom --file=somewhere-safe.dump "$DATABASE_URL"` on your own computer now and then, and keep the file as you would keep the database. Conversations, and all that is encrypted, open only with `RAG_SECRET_KEY`: keep that apart from it.
+
+**A real restore.** Everything since the copy is lost: accounts, files, conversations. So if the damage is less than six hours old, go back to the minute before it (**From history**) instead of to a copy.
+
+1. In Neon: the live branch, **Backup & Restore ▸ Restore from history**, and there **From another branch** and the copy, `backup-` with its day and time in UTC. **Next**, look it over, **Restore**. The site's [connection string stays the same](https://neon.com/docs/guides/branch-restore), and what was there until now is kept as a branch with `_old_` in its name. By the API it is one call:
+
+   ```bash
+   curl -X POST "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/ID-OF-THE-LIVE-BRANCH/restore" \
+     -H "Authorization: Bearer $NEON_API_KEY" -H "Content-Type: application/json" \
+     -d '{"source_branch_id": "ID-OF-THE-COPY", "preserve_under_name": "before-the-restore"}'
+   ```
+
+2. Give `RAG_AUTH__JWT_SECRET` a new value and deploy anew. Otherwise sessions that were ended since the copy, by hand or by a new password, would be good again. Everyone then has to sign in again. The new deployment also makes sure that no server goes on with what it had read before.
+3. Accounts and files that their owners have deleted since are back. The branch with `_old_` shows which: delete them once more.
+4. Check as after a rollback, and start "Backup" by hand once.
+
+Afterwards the live branch hangs on the copy it came from, and that copy and the older ones on the branch with `_old_`. Neon [deletes no branch that another hangs on](https://neon.com/docs/manage/branches), so those two stay, and the nightly run leaves them alone. There is room for them among the ten, but not for those of a second restore: then lower `KEEP` in `scripts/backup.py`. They also still hold what people delete from now on. Once you are sure of the restored database, drop the tables in the branch with `_old_`, and look twice that it is that branch: the others do not lose them.
+
+### What can cost money
+
+Only the chat model costs more the more it is used. The others are on free plans, which stop instead of sending a bill.
+
+| What | Can it cost anything? | What happens at its limit | Where to look or to set it |
+|---|---|---|---|
+| Vercel, Hobby | no | [the site is paused, and stays so until you act](https://vercel.com/docs/functions/usage-and-pricing#what-happens-when-a-hobby-team-exceeds-its-fluid-compute-allowance). The one to keep an eye on is the 4 hours of processor time a month | **Usage**; mails under **Settings ▸ My Notifications**. This plan has no spending limit to set, and is for personal or non-commercial use |
+| Neon, Free | no | the database [stops until the next month](https://neon.com/docs/introduction/plans): 100 compute hours, 1 GB, 5 GB sent | **Usage** in Neon |
+| The mail service | not on a free plan | it takes no more mail that day | `RAG_LIMITS__SIGN_UP_CODES_PER_DAY` and `RAG_LIMITS__RESET_MAILS_PER_DAY` are 200 each: together they have to stay below what yours allows |
+| GitHub | not for a public repository | | the workflows here keep no files, which could cost |
+| The domain | its yearly fee | the site is gone if it is not renewed | at the registrar: automatic renewal |
+| **The chat model** | **yes, by use** | see below | see below |
+
+**The hard ceiling for the chat model is the spending limit at its provider.** Nothing in this code can take its place. With `anthropic` it is [**Spend limits** in the console](https://platform.claude.com/docs/en/api/rate-limits#spend-limits), where credit is also [bought in advance](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage): with **auto-reload** off, what was bought is all there is to spend.
+
+What the site itself holds to:
+
+- **Always:** 20 questions a minute and 300 a day for each account (`RAG_LIMITS__QUESTIONS`, `RAG_LIMITS__QUESTIONS_PER_DAY`), but not for the admin. That is a limit for one account and none for all of them.
+- **Where `RAG_PIPELINES__ENABLED` is on:** a budget for everyone together, the admin too. On a hosted server that is 100 calls and 200,000 tokens a day, of which one account can have 30 calls for its questions and 10 for measuring (`RAG_CHAT_BUDGET__CALLS_PER_DAY`, `…__TOKENS_PER_DAY`, `…__QUESTIONS_PER_ACCOUNT_PER_DAY`, `…__MEASURING_PER_ACCOUNT_PER_DAY`; `src/api/hosted.py` sets them, `src/chat_desk.py` keeps to them). At the list price of `claude-sonnet-5-6` in `src/providers/prices.py`, 200,000 tokens cost 2 dollars if every one of them is written and none read, so a month costs at most about 62. Answers that are under way when the day's tokens run out can go a little over. If you change the model or a number, work it out again.
+- **Where it is off, there is no such budget.** Then only the limits for each account hold, and the one at the provider.
+- **Preview builds** have a budget of their own, since they count in their own part of the database. If `RAG_LLM_KEY` is set for previews too, they spend from the same account.
+
+**What the watching takes.** Each look at the server may have to start it, which took about 12 seconds of processor time on our test server, and wakes the database for five minutes at least. Four looks a day come to 24 minutes of the 4 hours a month, and to 2.5 of the 100 compute hours, if the server is asleep each time. Every ten minutes it would be 14 hours and 91 compute hours, and Vercel would pause the site. So do not let `watch.yml` ask the server much more often on these plans. The pages come from Vercel's cache and take none of it. The nightly copy keeps the live database and two copies awake for some minutes each, which is about 2 compute hours a month.
 
 ## Your own machine
 

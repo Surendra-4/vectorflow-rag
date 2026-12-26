@@ -1,0 +1,33 @@
+name: Audit
+
+# Looks for known vulnerabilities in the packages the project is built from: scripts/audit.py, which says what makes it fail. Every
+# week, since a package that was sound last week need not be today, and for a pull request that changes what is installed.
+on:
+  schedule:
+    - cron: "41 5 * * 3"
+  pull_request:
+    paths:
+      - "requirements*.txt"
+      - "frontend/package-lock.json"
+      - "scripts/audit.py"
+      - ".github/workflows/audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # The release of Python that the live site runs on, by its first two numbers (DEPLOYMENT.md, "The Python it runs on").
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install pip-audit==2.10.1
+      - run: python scripts/audit.py

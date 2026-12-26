@@ -1,0 +1,25 @@
+name: Performance
+
+# Measures three pages of the live site with Lighthouse, every week and by hand: scripts/measure_pages.py, which holds the limits.
+# The numbers stand on the page of the run. It fails once a page is past a limit, and GitHub then mails about it.
+on:
+  schedule:
+    - cron: "23 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    if: github.repository == 'Surendra-4/rag-observatory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Chrome is on the machine already. Lighthouse (Apache-2.0) is only here: the project does not depend on it.
+      - run: npm install --global --no-audit --no-fund lighthouse@13.9.1
+      - run: python3 scripts/measure_pages.py

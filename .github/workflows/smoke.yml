@@ -1,0 +1,35 @@
+name: Smoke test
+
+# Looks at the live site once a new version of it is up, as a visitor would: scripts/smoke.py, which says what it looks at. If
+# something is wrong it opens an issue for the owner of the repository (scripts/watch.py), and the next deployment that passes
+# closes it. The issue is needed: a run that a deployment starts belongs to the host's account, so nobody gets a mail about it.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# One after the other: two at once would each open an issue.
+concurrency: smoke
+
+jobs:
+  look:
+    # Not from a copy of the repository: the address in the code is this site's. A preview is behind the host's own sign-in.
+    if: >-
+      github.repository == 'Surendra-4/rag-observatory' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The checks that belong to what was deployed.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      # The host reports a deployment in the same second as it is done, and then points the site's address at it.
+      - if: github.event_name == 'deployment_status'
+        run: sleep 30
+      - run: python3 scripts/watch.py deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
