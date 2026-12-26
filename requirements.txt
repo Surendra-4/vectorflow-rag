@@ -5,7 +5,7 @@
 numpy>=1.26.0,<2
 bm25s[stem]>=0.2.0
 onnxruntime>=1.18
-tokenizers>=0.20,<1.0          # 1.0 renamed the padding and truncation API
+tokenizers>=0.20,<2.0          # 1.0 renamed the padding and truncation API
 
 # API
 fastapi>=0.115.0
