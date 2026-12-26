@@ -1,0 +1,33 @@
+name: Watch
+
+# Looks whether the live site answers, and how fast: scripts/watch.py. When it does not, an issue is opened for the owner of the
+# repository and closed again once all is well. A run is red only when it has said something new.
+#
+# Every ten minutes is what is asked for. GitHub starts such runs late when it is busy and leaves some out, so an outage can last
+# half an hour or more before it is seen. It switches them off in a repository where nothing has happened for 60 days
+# (DEPLOYMENT.md, "Watching the live site", says how to switch them on again).
+on:
+  schedule:
+    # The pages. Not at the full hour, when most of the world's runs start.
+    - cron: "4,14,24,34,44,54 * * * *"
+    # The server too, four times a day: it sleeps otherwise, and its time and its database's are limited (scripts/watch.py).
+    - cron: "9 3,9,15,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# One after the other: two at once would each open an issue.
+concurrency: watch
+
+jobs:
+  look:
+    if: github.repository == 'Surendra-4/rag-observatory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/watch.py ${{ github.event.schedule == '4,14,24,34,44,54 * * * *' && 'pages' || 'server' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

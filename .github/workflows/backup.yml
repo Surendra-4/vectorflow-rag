@@ -1,0 +1,41 @@
+name: Backup
+
+# Keeps copies of the live database inside Neon, as branches: scripts/backup.py. Every night it makes one, reads it, holds it
+# against the live database and deletes the oldest. On the first of the month it restores the newest into a fresh database, looks
+# through that and deletes it. Nothing of the database comes to GitHub: what a public repository keeps, anyone can read.
+#
+# It does nothing, and says so, until the owner has set the two secrets (DEPLOYMENT.md, "Copies of the database").
+on:
+  schedule:
+    - cron: "37 2 * * *"
+    - cron: "37 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "copy: one more copy now. drill: practise a restore"
+        type: choice
+        options: [copy, drill]
+
+permissions:
+  contents: read
+
+concurrency: backup
+
+jobs:
+  backup:
+    if: github.repository == 'Surendra-4/rag-observatory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      NEON_DATABASE: ${{ vars.NEON_DATABASE }}
+      WHAT: ${{ inputs.what || (github.event.schedule == '37 4 1 * *' && 'drill') || 'copy' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: env.NEON_API_KEY != ''
+        run: pip install -r requirements.txt
+      - run: python scripts/backup.py "$WHAT"

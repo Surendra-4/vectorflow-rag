@@ -179,7 +179,11 @@ frontend/             the site; frontend/README.md says how it is laid out
 scripts/              fetch_models.py; build_example.py, which rebuilds the example on
                       the home page with the real pipeline; try_orders.py, which counts how often
                       a local model obeys a sentence in a file; indexnow.py, which tells search
-                      engines that pages have changed; findings/, the experiments
+                      engines that pages have changed; findings/, the experiments. For the live
+                      site: smoke.py, which looks whether it is all there; watch.py, which tells the
+                      owner when it is not; measure_pages.py, with Lighthouse; audit.py, for known
+                      vulnerabilities; backup.py, for copies of the database. DEPLOYMENT.md says
+                      when each runs (.github/workflows/)
 experiments/          the multilingual check, and the results behind the table above
 ```
 

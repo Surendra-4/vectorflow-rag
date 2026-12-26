@@ -1,0 +1,45 @@
+# Newer versions of what the project is built from: once a month, one pull request for Python, one for the site and one for the
+# actions. Each builds a preview and runs half an hour of checks, so not more often. A known vulnerability does not wait for this:
+# .github/workflows/audit.yml looks every week.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    # The files give ranges, and every install takes the newest that fits. So only where a range shuts a new version out.
+    versioning-strategy: increase-if-necessary
+    # These versions stand in src/pipelines/export/code.py too, as what an exported pipeline was checked against. They change together.
+    exclude-paths:
+      - requirements-export.txt
+    groups:
+      python:
+        patterns: ["*"]
+    ignore:
+      # Pinned, since src/vector_store.py uses its insides. All three kinds, and not the name alone, which would leave out
+      # the pull request for a known vulnerability as well.
+      - dependency-name: chromadb
+        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
+      # The upper limit of a range is there for a reason, which stands beside it.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ["*"]
+    ignore:
+      # A new major version is a change to plan, not one to merge with the others.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
